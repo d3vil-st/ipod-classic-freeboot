@@ -1,0 +1,24 @@
+# Generated DFU installer.
+dist/*.dfu
+dist/*.tmp
+
+# Rockbox submodule build artefacts (not tracked by the parent repo, but
+# listed here so a stray `git add rockbox/...` won't silently stage them).
+rockbox/build-dirs/
+rockbox/utils/mks5lboot/dualboot/build/
+rockbox/utils/mks5lboot/dualboot/bin2c
+rockbox/utils/mks5lboot/dualboot/*.arm-bin
+rockbox/utils/mks5lboot/build/
+rockbox/utils/mks5lboot/libmks5lboot.a
+rockbox/utils/mks5lboot/mks5lboot
+# Codec + patcher the overlay copies into the submodule at setup time.
+rockbox/utils/mks5lboot/dualboot/onb_patch.c
+rockbox/utils/mks5lboot/dualboot/onb_patch.h
+rockbox/utils/mks5lboot/dualboot/onb_patch_data.h
+rockbox/utils/mks5lboot/dualboot/crc32.c
+rockbox/utils/mks5lboot/dualboot/tiano/
+
+# Python / editor cruft.
+*.swp
+*.pyc
+__pycache__/
