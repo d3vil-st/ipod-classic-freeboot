@@ -1,0 +1,107 @@
+From c9023d55194215bb6fe8723bffc8a347081fa003 Mon Sep 17 00:00:00 2001
+From: Ilya Kargapolov <d3vil.st@gmail.com>
+Date: Sun, 11 Oct 2026 11:45:38 +0200
+Subject: [PATCH] mks5lboot/dualboot: add an optional ONB patch hook to the
+ installer
+
+Add an onb_patch_body() hook to the dualboot installer, called on the
+freshly read and decrypted Original NOR Boot (OF) body between
+im3_read() and im3_write(). When the hook edits the body, the OF
+data/info signatures are refreshed with the device key (im3_sign()),
+the same way the installer already signs the Rockbox bootloader.
+
+onb_patch.h declares the hook and provides a no-op stub for targets
+other than iPod Classic (IPOD_6G); the iPod Classic implementation
+(onb_patch.c) is supplied by the ipod-classic-freeboot build overlay.
+---
+ utils/mks5lboot/dualboot/Makefile    |  2 +-
+ utils/mks5lboot/dualboot/dualboot.c  | 12 ++++++++++
+ utils/mks5lboot/dualboot/onb_patch.h | 36 ++++++++++++++++++++++++++++
+ 3 files changed, 49 insertions(+), 1 deletion(-)
+ create mode 100644 utils/mks5lboot/dualboot/onb_patch.h
+
+diff --git a/utils/mks5lboot/dualboot/Makefile b/utils/mks5lboot/dualboot/Makefile
+index 41887d09a0..e3c3d47481 100644
+--- a/utils/mks5lboot/dualboot/Makefile
++++ b/utils/mks5lboot/dualboot/Makefile
+@@ -41,7 +41,7 @@ $(foreach l, $(LOADERS),$(foreach t, $(TARGETS),\
+ 
+ DEFINES = -DBOOTLOADER
+ 
+-SOURCES  = init.S dualboot.c
++SOURCES  = init.S dualboot.c onb_patch.c
+ SOURCES += $(ROOTDIR)/lib/arm_support/support-arm.S
+ SOURCES += $(wildcard $(FIRMDIR)/asm/mem*.c $(FIRMDIR)/libc/mem*.c)
+ SOURCES += $(addprefix $(FWARM)/, mmu-arm.S)
+diff --git a/utils/mks5lboot/dualboot/dualboot.c b/utils/mks5lboot/dualboot/dualboot.c
+index c3a60572a4..c94098b0dc 100644
+--- a/utils/mks5lboot/dualboot/dualboot.c
++++ b/utils/mks5lboot/dualboot/dualboot.c
+@@ -30,6 +30,7 @@
+ #include "spi-s5l8702.h"
+ #include "norboot-target.h"
+ #include "piezo.h"
++#include "onb_patch.h"
+ 
+ /* How it works:
+  *
+@@ -254,6 +255,17 @@ void main(void)
+         }
+     }
+ 
++    /* Optional ONB patch hook (see onb_patch.h). onb_patch_body() edits
++     * the freshly read OF body in place and returns non-zero on success;
++     * on any mismatch it leaves the body untouched. A modified body needs
++     * its data/info signatures refreshed with the device key, exactly as
++     * done for bl_hinfo above, or the next im3_read() would reject it. */
++    if (onb_patch_body(fw_addr, get_uint32le(hinfo->data_sz))) {
++        im3_sign(HWKEYAES_UKEY, fw_addr, get_uint32le(hinfo->data_sz),
++                    hinfo->u.enc12.data_sign);
++        im3_sign(HWKEYAES_UKEY, hinfo, IM3INFOSIGN_SZ, hinfo->info_sign);
++    }
++
+     bl_nor_sz = im3_nor_sz(&bl_hinfo);
+     /* safety check - verify we are not going to overwrite useful data */
+     if (flsh_get_unused() < bl_nor_sz) {
+diff --git a/utils/mks5lboot/dualboot/onb_patch.h b/utils/mks5lboot/dualboot/onb_patch.h
+new file mode 100644
+index 0000000000..34aa88ca9c
+--- /dev/null
++++ b/utils/mks5lboot/dualboot/onb_patch.h
+@@ -0,0 +1,36 @@
++/***************************************************************************
++ *
++ * onb_patch: optional in-RAM edit of the Original NOR Boot (ONB) body,
++ * applied by the dualboot installer between im3_read() and im3_write().
++ *
++ * Copyright (C) 2026 Ilya Kargapolov
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ *
++ * This software is distributed on an "AS IS" basis, WITHOUT WARRANTY OF ANY
++ * KIND, either express or implied.
++ *
++ ****************************************************************************/
++#ifndef __ONB_PATCH_H__
++#define __ONB_PATCH_H__
++
++#include <stdint.h>
++
++#ifdef IPOD_6G
++/* Patch a freshly decrypted ONB body (as produced by im3_read()) in place.
++ * Returns non-zero on success. Returns 0 if anything is unexpected
++ * (unknown firmware, unexpected layout, ...); `body` is then untouched.
++ * The implementation (onb_patch.c) is supplied by the build overlay. */
++int onb_patch_body(void *body, uint32_t body_len);
++#else
++static inline int onb_patch_body(void *body, uint32_t body_len)
++{
++    (void)body; (void)body_len;
++    return 0;
++}
++#endif
++
++#endif /* __ONB_PATCH_H__ */
