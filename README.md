@@ -111,8 +111,9 @@ firmware or keys.
 
 ## License
 
-GNU General Public License, version 2 or (at your option) any later version
-(GPL-2.0-or-later); see [`LICENSE`](LICENSE).
+GNU General Public License, version 3 or (at your option) any later version
+(GPL-3.0-or-later); see [`LICENSE`](LICENSE). Rockbox's code that the installer
+is built from is GPL-2.0-or-later, which allows this.
 
 Third-party code used by this project:
 

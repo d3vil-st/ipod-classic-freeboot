@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Ilya Kargapolov
-# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-License-Identifier: GPL-3.0-or-later
 #
 # The DUALBOOT_INPLACE main() below is adapted from the installer main() in
 # Rockbox's utils/mks5lboot/dualboot/dualboot.c, Copyright (C) 2015 by

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (C) 2026 Ilya Kargapolov
-# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Overlay the self-patching ONB patcher onto the mks5lboot dualboot build
 in the Rockbox submodule.
 
