@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copyright (C) 2026 Ilya Kargapolov
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Build the installer: a DFU that patches the ONB in its original place
 # on NOR. It reads the existing OF from NOR, applies onb_patch_body(),
 # re-signs, and writes it back to the same offset. No Rockbox stage1 is

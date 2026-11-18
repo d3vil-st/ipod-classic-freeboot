@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copyright (C) 2026 Ilya Kargapolov
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Pipeline entry point. Prepares the Rockbox submodule so that
 # `scripts/build_inplace.sh` can produce `dist/install.dfu` — the single,
 # universal, self-patching ONB installer.

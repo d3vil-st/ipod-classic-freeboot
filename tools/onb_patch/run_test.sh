@@ -11,7 +11,7 @@
 # Skips cleanly if either is missing.
 #
 # Copyright (C) 2026 Ilya Kargapolov
-# SPDX-License-Identifier: GPL-2.0-only
+# SPDX-License-Identifier: GPL-2.0-or-later
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 : "${FREEBOOT_TEST_ONB:=}"

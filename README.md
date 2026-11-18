@@ -111,7 +111,8 @@ firmware or keys.
 
 ## License
 
-GNU General Public License v2.0; see [`LICENSE`](LICENSE).
+GNU General Public License, version 2 or (at your option) any later version
+(GPL-2.0-or-later); see [`LICENSE`](LICENSE).
 
 Third-party code used by this project:
 
