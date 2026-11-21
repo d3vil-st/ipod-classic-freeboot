@@ -1,0 +1,138 @@
+{
+ "schema": "freeboot-flsh-patch-v1",
+ "name": "disk-lba48",
+ "description": "1.1.2's NOR `disk` image (button Disk Mode): 2.0.4's PATA read/write bodies and IDENTIFY fallback, for disks above 128 GiB. Addresses and hashes only; the 2.0.4 code comes from the user's own plaintext 2.0.4 osos.bin.",
+ "onb": "1.1.2",
+ "file": {
+  "id": "ksid",
+  "load": 134217728,
+  "length": 214292,
+  "stock_sha1": "754f72f046dbe887fa2c155004217c6c36569392",
+  "patched_sha1": "bce5f683cb816173c993a3ae5b0254e477a8abd2"
+ },
+ "donor": {
+  "firmware": "2.0.4",
+  "osos_bytes": 10599920,
+  "osos_sha256": "f4368251a58b2fdc7b46acf3178dae1d24bc1e029736240741015851256c65c4",
+  "load": 134170920
+ },
+ "bodies": [
+  {
+   "source": 137762320,
+   "size": 480,
+   "sha256": "08dd5b1e55f3261a659fc4e97afaf6d95b515628e5340c62512fe2fa35004c04",
+   "disk": 134396532
+  },
+  {
+   "source": 137764832,
+   "size": 484,
+   "sha256": "e7ac20ef2e2a413b5acca8d8c925e713ec11d10c88490325dce3c8abc66b8c01",
+   "disk": 134399068
+  }
+ ],
+ "calls": [
+  {
+   "site": 137762392,
+   "condition": 14,
+   "disk": 134269888
+  },
+  {
+   "site": 137762500,
+   "condition": 14,
+   "disk": 134276648
+  },
+  {
+   "site": 137762564,
+   "condition": 14,
+   "disk": 134262596
+  },
+  {
+   "site": 137762592,
+   "condition": 14,
+   "disk": 134397192
+  },
+  {
+   "site": 137762624,
+   "condition": 14,
+   "disk": 134262548
+  },
+  {
+   "site": 137762656,
+   "condition": 14,
+   "disk": 134397036
+  },
+  {
+   "site": 137762704,
+   "condition": 14,
+   "disk": 134262676
+  },
+  {
+   "site": 137762732,
+   "condition": 14,
+   "disk": 134259512
+  },
+  {
+   "site": 137762752,
+   "condition": 14,
+   "disk": 134272564
+  },
+  {
+   "site": 137764904,
+   "condition": 14,
+   "disk": 134269888
+  },
+  {
+   "site": 137765012,
+   "condition": 14,
+   "disk": 134276648
+  },
+  {
+   "site": 137765076,
+   "condition": 14,
+   "disk": 134262596
+  },
+  {
+   "site": 137765104,
+   "condition": 14,
+   "disk": 134397192
+  },
+  {
+   "site": 137765136,
+   "condition": 14,
+   "disk": 134262548
+  },
+  {
+   "site": 137765168,
+   "condition": 14,
+   "disk": 134397036
+  },
+  {
+   "site": 137765220,
+   "condition": 14,
+   "disk": 134262676
+  },
+  {
+   "site": 137765248,
+   "condition": 14,
+   "disk": 134259512
+  },
+  {
+   "site": 137765268,
+   "condition": 14,
+   "disk": 134396420
+  }
+ ],
+ "thunk": {
+  "disk": 134397012,
+  "identify_insn": 3851493496,
+  "fallback": {
+   "source": 137761404,
+   "size": 8,
+   "sha256": "da8fc77a424c12f97024f411f2b7bd4fcb0288c6c54a270071a9ad7418ea5b73"
+  },
+  "bx_lr": 3778019102
+ },
+ "identify": {
+  "disk": 134395624
+ }
+}

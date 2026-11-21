@@ -62,6 +62,72 @@ decompress → patch → recompress succeeds in RAM.
 sending to a real device. Recovery from any failed install: Menu+Select
 hold ~10 s → BootROM DFU → `wInd3x restore` to pristine Apple state.
 
+## NOR flsh file patch (`disk` LBA48 on 1.1.2)
+
+Button Disk Mode doesn't run in the ONB: the ONB loads `disk`, a separate
+image in the NOR flsh area, which has its own PATA driver. On 1.1.2 that
+driver is capped at 128 GiB. Both DFUs can patch one flsh file in place
+from a patch blob the host puts in them (format in
+[`tools/flsh_patch/flsh_patch.h`](tools/flsh_patch/flsh_patch.h)):
+
+- **`install.dfu`** does it as part of the install, only when it finds a
+  stock 1.1.2 ONB and the host put a blob in. It runs before the ONB patch.
+  Its result plays after the ONB's tone: a second happy chord for patched
+  (or already patched), the three descending tones for refused (nothing
+  written), three long beeps for a failed write.
+- **`flsh-patch.dfu`** does only that, for iPods that already have the
+  patched ONB.
+
+The blob holds the file's directory id, offsets and bytes, and the SHA-1
+of the file before and after. For `disk` those bytes are 2.0.4's own PATA
+code, so the blob is built on the user's machine from the user's 2.0.4
+firmware.
+[`tools/flsh_patch/disk_lba48.json`](tools/flsh_patch/disk_lba48.json)
+describes the patch by addresses and hashes only (the 2.0.4 pieces by
+address, size and sha256, the call relinks, the thunk). [`disk_lba48.py`](tools/flsh_patch/disk_lba48.py)
+builds the blob and writes it into a DFU's slot. The slot is 16 bytes at
+the end of the image, `BWFPSLOT` then the blob's offset and size. A DFU
+sent without a blob has an empty slot, so leftovers in IRAM are never taken
+for one. [WheelHouse](https://github.com/d3vil-st/ipod-classic-wheelhouse)
+builds the same blob from the same file.
+
+```sh
+python3 tools/flsh_patch/disk_lba48.py --donor <2.0.4 osos.bin> \
+    --dfu dist/install.dfu -o install-lba48.dfu        # the installer, + disk on 1.1.2
+python3 tools/flsh_patch/disk_lba48.py --donor <2.0.4 osos.bin> \
+    --dfu dist/flsh-patch.dfu -o flsh-patch-lba48.dfu  # disk alone
+```
+
+`--donor` is the plaintext 2.0.4 `osos.bin`; each piece is checked against
+its sha256 pin.
+
+On the device it checks the header SHA-1 and decrypts the body with the
+header's key index (the device key). It checks the body SHA-1, and goes on
+only if the body is exactly the blob's "before" image. It runs a dry pass
+that re-encrypts every chunk and proves each round trip. Then it rewrites
+the file sector by sector and reads it back to verify it the way the ONB
+does. It streams (one 4 KiB sector at a time, the AES chaining carried
+across chunks, SHA-1 in software), so it needs about 7 KB of work memory
+next to the installer. Neighbouring data in the same sectors (the end of
+the previous file, the flsh directory) is written back unchanged. Nothing
+below NOR 0x28000 (SysCfg, ONB) is ever touched.
+
+```sh
+scripts/build_flshpatch.sh            # -> dist/flsh-patch.dfu (runs the host test first)
+PROBE=1 scripts/build_flshpatch.sh    # -> dist/flsh-probe.dfu: every check, no write, beeps the code
+```
+
+`flsh-patch.dfu` piezo: happy chord patched; two short beeps already
+patched; three descending tones refused, NOR untouched; three long beeps the
+write failed (the ONB still boots OSOS; send the DFU again). The probe beeps
+n times for refusal code -n.
+
+Host tests: `python3 tools/flsh_patch/test_flsh_patch.py` (the payload:
+synthetic NOR, a toy cipher in CBC and ECB mode, software SHA-1 and an
+emulated SHA engine, a wrong engine it must not trust) and
+`test_disk_lba48.py` (the blob builder; with `FREEBOOT_TEST_OSOS_204` set,
+against the device-tested blob).
+
 ## Repository layout
 
 ```
@@ -78,9 +144,15 @@ tools/
   apply_piezo_honesty.py  fail-closed + honest install piezo
   apply_onb_patch.py    installs onb_patch + wires the Tiano codec into
                           the dualboot build (WNDBIT=9)
+  flsh_patch/       the NOR flsh file patcher: flsh_patch.c (on-device,
+                      streaming), disk_lba48.json + disk_lba48.py (the
+                      1.1.2 Disk Mode LBA48 blob), host tests
+  apply_flsh_patch.py   adds it to install.dfu (stock 1.1.2 ONB, blob in
+                          the slot) and the DUALBOOT_FLSHPATCH variant
 scripts/
   setup.sh            pipeline entry point (no inputs)
   build_inplace.sh    dist/install.dfu
+  build_flshpatch.sh  dist/flsh-patch.dfu (PROBE=1: dist/flsh-probe.dfu)
 rockbox/              submodule, pinned to Rockbox tag v4.0-final
 ```
 
@@ -97,6 +169,11 @@ universal installer applies (happy chord), the device boots stock, and the
 patched ONB boots a custom plaintext OSOS. The `773641a1` driver and the
 patch are byte-identical on 1.1.2 and 2.0.4, so the same `install.dfu`
 serves both.
+
+Disk Mode LBA48 on 1.1.2 (2026-11-21): `install.dfu` with the `disk` blob
+installed both the ONB patch and the `disk` patch on two 1.1.2 iPods (two
+happy chords). On a 256 GB iPod, button Disk Mode then showed the whole
+disk (256,154,275,840 bytes, 500,301,320 sectors) instead of 128 GiB.
 
 ## Project scope
 

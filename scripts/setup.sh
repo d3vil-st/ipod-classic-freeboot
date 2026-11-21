@@ -57,6 +57,7 @@ cd "$REPO_ROOT"
 python3 "$TOOLS_DIR/apply_inplace_mode.py"     # DUALBOOT_INPLACE build variant
 python3 "$TOOLS_DIR/apply_piezo_honesty.py"    # fail-closed piezo on refusal
 python3 "$TOOLS_DIR/apply_onb_patch.py"      # self-patching patcher + Tiano codec
+python3 "$TOOLS_DIR/apply_flsh_patch.py"     # NOR flsh file patcher (flsh-patch.dfu)
 
 # ---- 4. Configure the Rockbox bootloader build dir ------------------
 # Needed for `autoconf.h` by mks5lboot's dualboot build. v4.0-final's
